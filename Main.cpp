@@ -8,7 +8,7 @@
 #undef WIN32_LEAN_AND_MEAN
 
 #if defined _WIN64
-#error Build target has to be set to x86
+#error Target platform has to be set to x86
 #endif
 
 bool g_bPrintVerbose{ false };

@@ -7,6 +7,8 @@
 
 extern bool g_bPrintEntities;
 
+static ExcludeEntryVector s_currentExcludes;
+
 void DemoReader::ParseDataTables( bf_read &reader )
 {
 	while ( reader.ReadOneBit() )
@@ -96,7 +98,10 @@ void DemoReader::ParseDataTables( bf_read &reader )
 			int nProp{ 1 };
 			for ( const auto &p : m_DataTables[ entry.nDataTable ].m_props )
 			{
-				std::cout << "    L " << nProp++ << ". " << p.m_propName << " (" << SendPropTypeToString( p.m_propType ) << ")\n";
+				std::cout << "    L " << nProp++
+					<< ". " << p.m_propName
+					<< ( p.m_propType == DPT_DataTable ? ( std::string(" ") + p.m_dtname ) : "" )
+					<< " (" << SendPropTypeToString( p.m_propType ) << ")\n";
 			}
 		}
 	}
@@ -140,7 +145,7 @@ void DemoReader::GatherExcludes( SendTable *pTable )
 		const SendProp &sendProp = pTable->m_props[ iProp ];
 		if ( sendProp.m_flags & SPROP_EXCLUDE )
 		{
-			m_currentExcludes.emplace_back( sendProp.m_propName, sendProp.m_dtname, pTable->m_tableName );
+			s_currentExcludes.emplace_back( sendProp.m_propName, sendProp.m_dtname, pTable->m_tableName );
 		}
 
 		if ( sendProp.m_propType == DPT_DataTable )
@@ -156,10 +161,10 @@ void DemoReader::GatherExcludes( SendTable *pTable )
 
 bool DemoReader::IsPropExcluded( SendTable *pTable, const SendProp &checkSendProp )
 {
-	for ( size_t i = 0; i < m_currentExcludes.size(); ++i )
+	for ( size_t i = 0; i < s_currentExcludes.size(); ++i )
 	{
-		if ( strcmp( pTable->m_tableName, m_currentExcludes[ i ].m_pDTName ) == 0
-		&& strcmp( checkSendProp.m_propName, m_currentExcludes[ i ].m_pVarName ) == 0 )
+		if ( strcmp( pTable->m_tableName, s_currentExcludes[ i ].m_pDTName ) == 0
+		&& strcmp( checkSendProp.m_propName, s_currentExcludes[ i ].m_pVarName ) == 0 )
 		{
 			return true;
 		}
@@ -225,7 +230,7 @@ void DemoReader::FlattenDataTable( int nServerClass )
 {
 	SendTable *pTable = &m_DataTables[ m_ServerClasses[ nServerClass ].nDataTable ];
 
-	m_currentExcludes.clear();
+	s_currentExcludes.clear();
 	GatherExcludes( pTable );
 
 	GatherProps( pTable, nServerClass );

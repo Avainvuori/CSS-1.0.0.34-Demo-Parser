@@ -78,16 +78,43 @@ int main( int argc, char *argv[] )
 
 	DemoReader reader( &demo );
 
+	enum { READING_SUCCESSFUL, READING_ABORTED, READING_FAILED } result;
+	std::string sError;
+
 	try
 	{
 		if ( reader.ReadDemo() )
-			std::cout << "\nDemo successfully read until the end.\n";
+			result = READING_SUCCESSFUL;
 		else
-			std::cout << "\nProcess aborted by user.\n";
+			result = READING_ABORTED;
 	}
 	catch ( std::exception e )
 	{
-		std::cout << "\nFailed to read demo until the end (" << e.what() << ").\n";
+		constexpr int MAX_BYTES_LEFT{ 1 };
+
+		if ( reader.GetNumBytesLeft() > MAX_BYTES_LEFT )
+		{
+			result = READING_FAILED;
+			sError = e.what();
+		}
+		else
+		{
+			result = READING_SUCCESSFUL;
+		}
+	}
+
+	switch ( result )
+	{
+		case READING_SUCCESSFUL:
+			std::cout << "\nDemo successfully read until the end.\n";
+			break;
+		case READING_ABORTED:
+			std::cout << "\nProcess aborted by user.\n";
+			break;
+		case READING_FAILED:
+		default:
+			std::cout << "\nFailed to read demo until the end (" << sError << ").\n";
+			break;
 	}
 
 	system( "pause" );

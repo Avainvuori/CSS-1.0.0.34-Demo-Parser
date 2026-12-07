@@ -70,7 +70,6 @@ private:
 	int	m_iServerClassBits;
 	ServerClassVector m_ServerClasses;
 	SendTableVector	m_DataTables;
-	ExcludeEntryVector m_currentExcludes;
 	void ParseDataTables( bf_read &reader );
 	SendTable *GetTableByName( const char *pName );
 	SendTable *GetTableByClassID( std::uint32_t iClassID );
@@ -105,4 +104,7 @@ private:
 	int m_iPOVRecorderSlot;
 
 	bool m_bUse5BitStringTableIndices;
+
+public:
+	int GetNumBytesLeft() { return m_reader.GetNumBytesLeft(); }
 };

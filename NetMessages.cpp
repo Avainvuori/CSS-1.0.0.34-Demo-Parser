@@ -598,8 +598,11 @@ void DemoReader::HandleSVCUserMessage( bf_read &reader )
 
 void DemoReader::HandleSVCEntityMessage( bf_read &reader )
 {
-	assert( false );
-	throw std::runtime_error( "Message handler not implemented" );
+	const int entityindex = reader.ReadUBitLong( 11 );
+	const int classid = reader.ReadUBitLong( 9 );
+	const int datalength = reader.ReadUBitLong( 11 );
+
+	reader.SeekRelative( datalength );
 }
 
 void DemoReader::HandleSVCGameEvent( bf_read &reader )
